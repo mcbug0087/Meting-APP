@@ -1,0 +1,6 @@
+androidx.hilt.work.HiltWorkerFactory
+androidx.hilt.work.HiltWrapper_WorkerFactoryModule
+androidx.hilt.work.WorkerAssistedFactory
+androidx.hilt.work.WorkerFactoryModule
+androidx.hilt.work.WorkerFactoryModule_ProvideFactoryFactory
+hilt_aggregated_deps._androidx_hilt_work_HiltWrapper_WorkerFactoryModule

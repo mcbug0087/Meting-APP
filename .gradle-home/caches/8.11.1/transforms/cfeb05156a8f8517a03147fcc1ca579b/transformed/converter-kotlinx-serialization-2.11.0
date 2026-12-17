@@ -1,0 +1,7 @@
+retrofit2.converter.kotlinx.serialization.DeserializationStrategyConverter
+retrofit2.converter.kotlinx.serialization.Factory
+retrofit2.converter.kotlinx.serialization.KotlinSerializationConverterFactory
+retrofit2.converter.kotlinx.serialization.SerializationStrategyConverter
+retrofit2.converter.kotlinx.serialization.Serializer
+retrofit2.converter.kotlinx.serialization.Serializer$FromBytes
+retrofit2.converter.kotlinx.serialization.Serializer$FromString

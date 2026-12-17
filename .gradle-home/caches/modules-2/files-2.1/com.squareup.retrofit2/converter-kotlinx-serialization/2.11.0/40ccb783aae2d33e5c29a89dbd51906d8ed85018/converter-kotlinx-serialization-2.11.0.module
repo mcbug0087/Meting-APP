@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.squareup.retrofit2",
+    "module": "converter-kotlinx-serialization",
+    "version": "2.11.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.7"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.squareup.retrofit2",
+          "module": "retrofit",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-core",
+          "version": {
+            "requires": "1.6.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.23"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "converter-kotlinx-serialization-2.11.0.jar",
+          "url": "converter-kotlinx-serialization-2.11.0.jar",
+          "size": 10773,
+          "sha512": "0cedd4910c78b327d8292c912acf16501587558995c01fe285803fd0411ba9ffa9a072f99ec86e60636169c3e816696a24041e38c7400fe357875011b08926a4",
+          "sha256": "4853591a285de90dac3b0ac98d3cbb7325dc37afe675b7dd6990431963067256",
+          "sha1": "d317499af8dc880d2064ce1dcdbe86b0734607a6",
+          "md5": "f99d272295684517f3b7a5b76bedba09"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.squareup.retrofit2",
+          "module": "retrofit",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-core",
+          "version": {
+            "requires": "1.6.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.23"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "converter-kotlinx-serialization-2.11.0.jar",
+          "url": "converter-kotlinx-serialization-2.11.0.jar",
+          "size": 10773,
+          "sha512": "0cedd4910c78b327d8292c912acf16501587558995c01fe285803fd0411ba9ffa9a072f99ec86e60636169c3e816696a24041e38c7400fe357875011b08926a4",
+          "sha256": "4853591a285de90dac3b0ac98d3cbb7325dc37afe675b7dd6990431963067256",
+          "sha1": "d317499af8dc880d2064ce1dcdbe86b0734607a6",
+          "md5": "f99d272295684517f3b7a5b76bedba09"
+        }
+      ]
+    }
+  ]
+}
