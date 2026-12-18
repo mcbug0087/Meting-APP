@@ -1,5 +1,7 @@
 *.iml
 .gradle
+# 全局 gitignore 会忽略 *.jar，但 Gradle Wrapper 必须随仓库提交
+!/gradle/wrapper/gradle-wrapper.jar
 /local.properties
 /.idea
 .DS_Store
