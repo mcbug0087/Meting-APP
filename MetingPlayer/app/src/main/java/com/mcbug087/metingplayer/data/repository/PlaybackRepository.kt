@@ -17,6 +17,7 @@ import com.mcbug087.metingplayer.domain.model.Song
 import com.mcbug087.metingplayer.domain.util.PlaybackSpeed
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -70,8 +71,10 @@ class PlaybackRepository @Inject constructor(
     }
 
     init {
-        scope.launch { connectController() }
-        scope.launch { positionTicker() }
+        // MediaController 只能在其 application looper（主线程）上访问，
+        // 否则任何读写都会抛 IllegalStateException("MediaController method is called from a wrong thread")。
+        scope.launch(Dispatchers.Main.immediate) { connectController() }
+        scope.launch(Dispatchers.Main.immediate) { positionTicker() }
     }
 
     fun playNow(songs: List<Song>, startIndex: Int = 0) {
@@ -186,9 +189,9 @@ class PlaybackRepository @Inject constructor(
     }
 
     private suspend fun connectController() {
-        val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-        val future = MediaController.Builder(context, token).buildAsync()
         try {
+            val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+            val future = MediaController.Builder(context, token).buildAsync()
             val connected = suspendCancellableCoroutine { continuation ->
                 future.addListener(
                     {
@@ -296,12 +299,16 @@ class PlaybackRepository @Inject constructor(
         val current = controller ?: return
         val songs = _state.value.queue
         if (songs.isEmpty()) return
+        // 在主线程序列化控制器状态，再切到后台写 DataStore。
+        val index = current.currentMediaItemIndex
+        val positionMs = current.currentPosition.coerceAtLeast(0L)
+        val wasPlaying = current.isPlaying
         scope.launch {
             settingsRepository.saveQueue(
                 queueJson = SongCodec.queueToJson(songs),
-                index = current.currentMediaItemIndex,
-                positionMs = current.currentPosition.coerceAtLeast(0L),
-                wasPlaying = current.isPlaying,
+                index = index,
+                positionMs = positionMs,
+                wasPlaying = wasPlaying,
             )
         }
     }
