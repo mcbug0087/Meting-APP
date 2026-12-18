@@ -58,10 +58,15 @@ fun SettingsScreen(
 
     var baseUrl by rememberSaveable { mutableStateOf("") }
     var secret by rememberSaveable { mutableStateOf("") }
+    var editingApi by rememberSaveable { mutableStateOf(false) }
     var pendingExport by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(settings.baseUrl) { baseUrl = settings.baseUrl }
     LaunchedEffect(settings.secret) { secret = settings.secret }
+    LaunchedEffect(settings.baseUrl, settings.secret) {
+        // 已保存配置后自动折叠，避免误触修改
+        if (settings.isConfigured) editingApi = false
+    }
     LaunchedEffect(message) {
         message?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -109,57 +114,84 @@ fun SettingsScreen(
                     modifier = Modifier.padding(horizontal = Spacing.lg),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    OutlinedTextField(
-                        value = baseUrl,
-                        onValueChange = { baseUrl = it },
-                        label = { Text("API 地址") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = secret,
-                        onValueChange = { secret = it },
-                        label = { Text("AUTH secret（可选）") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (baseUrl.trim().lowercase().startsWith("http://")) {
+                    if (settings.isConfigured && !editingApi) {
+                        // 已配置后折叠展示，需点击“修改”才展开输入框
                         Text(
-                            text = "使用 HTTP 明文连接存在被窃听风险，建议改用 HTTPS。",
+                            text = settings.baseUrl,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
                         )
-                    }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    ) {
-                        Button(
-                            onClick = { viewModel.testAndSave(baseUrl, secret) },
-                            enabled = !test.testing && baseUrl.isNotBlank(),
-                        ) {
-                            if (test.testing) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.padding(end = Spacing.sm),
-                                    strokeWidth = 2.dp,
-                                )
-                            }
-                            Text("测试并保存")
+                        Text(
+                            text = if (settings.secret.isNotBlank()) "AUTH 已启用" else "未启用 AUTH",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { editingApi = true }) { Text("修改") }
+                            TextButton(onClick = onOpenOnboarding) { Text("重新配置引导") }
                         }
-                        TextButton(onClick = onOpenOnboarding) { Text("重新配置引导") }
-                    }
-                    test.message?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (test.isError) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
+                    } else {
+                        OutlinedTextField(
+                            value = baseUrl,
+                            onValueChange = { baseUrl = it },
+                            label = { Text("API 地址") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                        OutlinedTextField(
+                            value = secret,
+                            onValueChange = { secret = it },
+                            label = { Text("AUTH secret（可选）") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        if (baseUrl.trim().lowercase().startsWith("http://")) {
+                            Text(
+                                text = "使用 HTTP 明文连接存在被窃听风险，建议改用 HTTPS。",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            Button(
+                                onClick = { viewModel.testAndSave(baseUrl, secret) },
+                                enabled = !test.testing && baseUrl.isNotBlank(),
+                            ) {
+                                if (test.testing) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.padding(end = Spacing.sm),
+                                        strokeWidth = 2.dp,
+                                    )
+                                }
+                                Text("测试并保存")
+                            }
+                            if (settings.isConfigured) {
+                                TextButton(
+                                    onClick = {
+                                        baseUrl = settings.baseUrl
+                                        secret = settings.secret
+                                        editingApi = false
+                                    },
+                                ) { Text("取消") }
+                            } else {
+                                TextButton(onClick = onOpenOnboarding) { Text("重新配置引导") }
+                            }
+                        }
+                        test.message?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (test.isError) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
+                            )
+                        }
                     }
                 }
             }

@@ -100,6 +100,14 @@ class DownloadRepository @Inject constructor(
     suspend fun isDownloaded(songKey: String): Boolean =
         dao.find(songKey)?.status == DownloadStatus.COMPLETED.name
 
+    /** 已下载完成且本地文件存在时返回音频路径，供播放时优先使用本地文件。 */
+    suspend fun localAudioPath(songKey: String): String? {
+        val entity = dao.find(songKey) ?: return null
+        if (entity.status != DownloadStatus.COMPLETED.name) return null
+        val path = entity.audioPath ?: return null
+        return path.takeIf { File(it).exists() }
+    }
+
     private fun deleteTaskFiles(entity: DownloadTaskEntity) {
         listOfNotNull(entity.audioPath, entity.coverPath, entity.lyricPath).forEach { path ->
             val file = File(path)

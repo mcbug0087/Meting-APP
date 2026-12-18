@@ -150,7 +150,10 @@ fun SongActionSheet(
                 viewModel.toggleFavorite(song) { toast(context, it) }
                 onDismiss()
             }
-            ActionRow(Icons.Rounded.PlaylistAdd, "添加到歌单") { showPicker = true }
+            ActionRow(Icons.Rounded.PlaylistAdd, "添加到歌单") {
+                // 还没有歌单时直接进入新建流程；已有歌单时选择列表首项也提供“新建歌单”
+                if (playlists.isEmpty()) showCreate = true else showPicker = true
+            }
             ActionRow(Icons.Rounded.Download, "下载到本地") {
                 viewModel.download(song) { toast(context, it) }
                 onDismiss()

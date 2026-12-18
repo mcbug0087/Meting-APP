@@ -74,6 +74,13 @@ fun MetingApp(settings: UserSettings) {
                                 selected = currentRoute == item.route,
                                 onClick = {
                                     if (currentRoute != item.route) {
+                                        // 设置页由搜索页进入，点底部“搜索”等价于返回上一级
+                                        if (item.route == Routes.SEARCH &&
+                                            currentRoute == Routes.SETTINGS &&
+                                            navController.popBackStack(Routes.SEARCH, false)
+                                        ) {
+                                            return@NavigationBarItem
+                                        }
                                         navController.navigate(item.route) {
                                             popUpTo(Routes.SEARCH) { saveState = true }
                                             launchSingleTop = true
