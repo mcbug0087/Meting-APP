@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 允许 http:// 的自建 Meting API（用户在设置页填写，风险由用户承担）。
+         不使用 trust-anchors 覆盖系统校验，自签证书仍然会失败，客户端只做提示。 -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
