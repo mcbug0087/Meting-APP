@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlaylistAdd
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mcbug087.metingplayer.domain.model.Song
+import com.mcbug087.metingplayer.ui.component.CreatePlaylistDialog
 import com.mcbug087.metingplayer.ui.component.SongActionSheet
 import com.mcbug087.metingplayer.ui.component.SongListItem
 import com.mcbug087.metingplayer.ui.component.SongSkeletonList
@@ -56,6 +58,7 @@ fun RemotePlaylistScreen(
     val context = LocalContext.current
     var actionSong by remember { mutableStateOf<Song?>(null) }
     var showPicker by remember { mutableStateOf(false) }
+    var showCreate by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -121,7 +124,10 @@ fun RemotePlaylistScreen(
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                         Text("播放全部")
                     }
-                    TextButton(onClick = { showPicker = true }) {
+                    TextButton(onClick = {
+                        // 还没有自建歌单时直接进入新建流程，无需先去歌单页创建
+                        if (playlists.isEmpty()) showCreate = true else showPicker = true
+                    }) {
                         Icon(Icons.Rounded.PlaylistAdd, contentDescription = null)
                         Text("加入歌单")
                     }
@@ -145,28 +151,46 @@ fun RemotePlaylistScreen(
             onDismissRequest = { showPicker = false },
             title = { Text("全部加入歌单") },
             text = {
-                if (playlists.isEmpty()) {
-                    Text("还没有自建歌单，请先到“歌单”页新建。")
-                } else {
-                    LazyColumn {
-                        items(playlists, key = { it.id }) { playlist ->
-                            ListItem(
-                                headlineContent = { Text(playlist.name) },
-                                supportingContent = { Text("${playlist.songCount} 首") },
-                                modifier = Modifier.clickable {
-                                    viewModel.addAllToPlaylist(playlist.id) {
-                                        Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-                                    }
-                                    showPicker = false
-                                },
-                            )
-                        }
+                LazyColumn {
+                    item {
+                        ListItem(
+                            headlineContent = { Text("新建歌单") },
+                            leadingContent = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                            modifier = Modifier.clickable {
+                                showPicker = false
+                                showCreate = true
+                            },
+                        )
+                    }
+                    items(playlists, key = { it.id }) { playlist ->
+                        ListItem(
+                            headlineContent = { Text(playlist.name) },
+                            supportingContent = { Text("${playlist.songCount} 首") },
+                            modifier = Modifier.clickable {
+                                viewModel.addAllToPlaylist(playlist.id) {
+                                    Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                                }
+                                showPicker = false
+                            },
+                        )
                     }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showPicker = false }) { Text("关闭") }
             },
+        )
+    }
+
+    if (showCreate) {
+        CreatePlaylistDialog(
+            onConfirm = { name ->
+                viewModel.createPlaylistAndAddAll(name) {
+                    Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                }
+                showCreate = false
+            },
+            onDismiss = { showCreate = false },
         )
     }
 

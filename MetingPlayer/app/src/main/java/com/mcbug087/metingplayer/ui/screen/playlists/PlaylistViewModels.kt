@@ -150,6 +150,14 @@ class RemotePlaylistViewModel @Inject constructor(
         }
     }
 
+    fun createPlaylistAndAddAll(name: String, onDone: (String) -> Unit) {
+        viewModelScope.launch {
+            val id = libraryRepository.createPlaylist(name, _state.value.songs.firstOrNull()?.picEndpoint)
+            val added = libraryRepository.addAllToPlaylist(id, _state.value.songs)
+            onDone(if (added > 0) "已新建歌单并加入 $added 首" else "已新建歌单")
+        }
+    }
+
     private fun load() {
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
